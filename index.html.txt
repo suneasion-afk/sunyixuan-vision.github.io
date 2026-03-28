@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>孙严 | 导演 · 学者 · 视觉创作者</title>
+    <style>
+        /* 基础重置与全局样式：电影感的深色主题 */
+        body, html {
+            margin: 0;
+            padding: 0;
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+            background-color: #121212;
+            color: #E0E0E0;
+            line-height: 1.6;
+        }
+
+        /* 头部信息区 */
+        header {
+            text-align: center;
+            padding: 80px 20px 40px;
+            background: linear-gradient(180deg, #1a1a1a 0%, #121212 100%);
+        }
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            letter-spacing: 2px;
+            color: #FFFFFF;
+        }
+        header p {
+            font-size: 1.1rem;
+            color: #888;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* 作品网格布局 */
+        .portfolio-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            padding: 40px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* 单个作品卡片 */
+        .card {
+            background-color: #1E1E1E;
+            border-radius: 8px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border: 1px solid #333;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.5);
+            border-color: #555;
+        }
+        .card-image {
+            width: 100%;
+            height: 200px;
+            background-color: #2A2A2A; /* 占位色，实际使用时替换为你的图片 */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #555;
+            font-size: 0.9rem;
+        }
+        .card-content {
+            padding: 20px;
+        }
+        .card-content h3 {
+            margin: 0 0 10px 0;
+            font-size: 1.2rem;
+            color: #FFF;
+        }
+        .card-content p {
+            margin: 0;
+            font-size: 0.9rem;
+            color: #AAA;
+        }
+
+        /* 全屏作品查看器 (无限制直接浏览的核心) */
+        .modal {
+            display: none; 
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.95);
+            backdrop-filter: blur(5px);
+        }
+        .modal-content {
+            position: relative;
+            margin: 5% auto;
+            padding: 20px;
+            width: 80%;
+            max-width: 900px;
+            height: 70vh;
+            background-color: #1E1E1E;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #FFF;
+        }
+        /* iframe用于无缝嵌入视频、PDF或外部链接 */
+        .modal-content iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            border-radius: 4px;
+        }
+        .close-btn {
+            position: absolute;
+            top: -40px;
+            right: 0;
+            color: #FFF;
+            font-size: 30px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+        .close-btn:hover {
+            color: #FF5555;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>孙严</h1>
+        <p>探索AI与影像的交界 | 电影分镜 · 学术研究 · 视觉艺术探索</p>
+    </header>
+
+    <main class="portfolio-grid">
+        <div class="card" onclick="openModal('https://example.com/your-animation-video.mp4')">
+            <div class="card-image">[封面图占位：写实风格救援分镜]</div>
+            <div class="card-content">
+                <h3>《岁月回响》2D灾难救援动画</h3>
+                <p>包含多组 3x3 与 5x5 人物弧光与医疗救援场景分镜设计。</p>
+            </div>
+        </div>
+
+        <div class="card" onclick="openModal('https://example.com/your-academic-paper.pdf')">
+            <div class="card-image">[封面图占位：学术期刊排版]</div>
+            <div class="card-content">
+                <h3>算法-影像：AI时代的电影本体论</h3>
+                <p>北京电影学院学报投稿论文储备（摘要与三级大纲）。</p>
+            </div>
+        </div>
+
+        <div class="card" onclick="openModal('https://example.com/your-image-gallery.html')">
+            <div class="card-image">[封面图占位：国潮机甲/波普艺术]</div>
+            <div class="card-content">
+                <h3>视觉风格探索集</h3>
+                <p>融合和田玉材质的国潮机甲设计与吉卜力色彩体系测试。</p>
+            </div>
+        </div>
+    </main>
+
+    <div id="workModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal()">&times;</span>
+            <div id="modalBody" style="width: 100%; height: 100%;"></div>
+        </div>
+    </div>
+
+    <script>
+        // 控制打开作品的逻辑
+        function openModal(workUrl) {
+            const modal = document.getElementById('workModal');
+            const modalBody = document.getElementById('modalBody');
+            
+            // 使用 iframe 嵌入作品，这样不管是视频、PDF还是图片，都能直接在网页内查看，无需跳转
+            modalBody.innerHTML = `<iframe src="${workUrl}" title="作品展示"></iframe>`;
+            modal.style.display = 'block';
+        }
+
+        // 控制关闭作品的逻辑
+        function closeModal() {
+            const modal = document.getElementById('workModal');
+            const modalBody = document.getElementById('modalBody');
+            modal.style.display = 'none';
+            // 清空内容，停止视频/音频播放
+            modalBody.innerHTML = ''; 
+        }
+
+        // 点击弹窗外部背景也能关闭
+        window.onclick = function(event) {
+            const modal = document.getElementById('workModal');
+            if (event.target == modal) {
+                closeModal();
+            }
+        }
+    </script>
+
+</body>
+</html>
